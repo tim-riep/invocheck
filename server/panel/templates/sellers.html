@@ -29,7 +29,7 @@
   <td class="num">{{.ProblemShare}} %</td>
   <td>{{range $i, $r := .Rules}}{{if $i}}, {{end}}<code>{{$r.Rule}}</code> ({{$r.Checks}}){{end}}</td>
   <td>{{date .Last}}</td>
-  {{if $.Data.ContactsOn}}<td>{{with index $.Data.ContactOf .Name}}{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}} · <a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.edit"}}</a>{{else}}<a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.set"}}</a>{{end}}</td>{{end}}
+  {{if $.Data.ContactsOn}}<td>{{with index $.Data.ContactOf .Name}}{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}}{{if .Assignee}} · {{$.T "contacts.assignee" .Assignee}}{{end}} · <a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.edit"}}</a>{{else}}<a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.set"}}</a>{{end}}</td>{{end}}
 </tr>
 {{else}}
 <tr><td colspan="{{if .Data.ContactsOn}}10{{else}}9{{end}}">{{.T "sellers.none"}}</td></tr>
@@ -45,7 +45,7 @@
 {{range .Data.Contacts}}
 <tr>
   <td><a href="{{$.Base}}/jobs?seller={{.Name}}">{{.Name}}</a></td>
-  <td>{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}}</td>
+  <td>{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}}{{if .Assignee}} · {{$.T "contacts.assignee" .Assignee}}{{end}}</td>
   <td>{{.UpdatedBy}} · {{date .UpdatedAt}}</td>
   <td><a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.edit"}}</a>
     <form class="inline" method="post" action="{{$.Base}}/sellers/contacts/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "contact.delete"}}</button></form></td>

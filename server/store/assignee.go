@@ -109,3 +109,35 @@ func assigneeWhere(tenantID int64, a string) (string, []any) {
 	return "j.assignee_id <> 0 AND j.assignee_id = (SELECT u.id FROM users u WHERE u.tenant_id = ? AND u.email = ?)",
 		[]any{tenantID, NormalizeEmail(a)}
 }
+
+// SellerAssignedPrefix starts Assignee.By of a check assigned when it
+// ended, by the seller contact of its seller; the seller's name follows.
+const SellerAssignedPrefix = "seller contact "
+
+// assignBySeller assigns a check that ended invalid or rejected, and is
+// nobody's, to the user responsible for its seller (the tenant's seller
+// contact of the invoice's seller, SellerContact.AssigneeID), if that
+// user is enabled; by SellerAssignedPrefix and the contact's name.
+func (d *DB) assignBySeller(ctx context.Context, tx *dbTx, tenantID int64, id, state string, s Summary) error {
+	if state != StateDone || (s.Verdict != "invalid" && s.Verdict != "reject") {
+		return nil
+	}
+	key := SellerKey(s.Invoice.clean().Seller)
+	if key == "" || !Storable(key) {
+		return nil
+	}
+	var user int64
+	var name string
+	err := tx.QueryRowContext(ctx, `SELECT c.assignee_id, c.name FROM seller_contacts c
+		JOIN users u ON u.id = c.assignee_id AND u.tenant_id = c.tenant_id AND u.enabled = ?
+		WHERE c.tenant_id = ? AND c.name_key = ? AND c.assignee_id <> 0`, true, tenantID, key).Scan(&user, &name)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE jobs SET assignee_id = ?, assigned_at = ?, assigned_by = ?
+		WHERE tenant_id = ? AND id = ? AND assignee_id = 0`, user, d.now(), SellerAssignedPrefix+name, tenantID, id)
+	return err
+}

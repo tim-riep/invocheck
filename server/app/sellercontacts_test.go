@@ -417,7 +417,7 @@ func TestSellerContactsImportPanel(t *testing.T) {
 	}
 	resp, body = b.get("/acme/panel/sellers/contacts.csv")
 	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/csv") ||
-		!strings.Contains(body, "Zeta Supplies,ar@zeta.test,yes,member@acme.test,") || !strings.Contains(body, "Alpha,,no,") {
+		!strings.Contains(body, "Zeta Supplies,ar@zeta.test,yes,,member@acme.test,") || !strings.Contains(body, "Alpha,,no,") {
 		t.Fatalf("export: %s\n%s", resp.Status, body)
 	}
 	if _, body := b.get("/acme/panel/sellers"); !strings.Contains(body, "ar@zeta.test") {

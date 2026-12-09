@@ -40,12 +40,15 @@ var csvColumns = map[string]string{
 	"seller": "seller", "name": "seller", "verkäufer": "seller", "verkaeufer": "seller",
 	"email": "email", "e-mail": "email", "address": "email", "adresse": "email",
 	"auto_mail": "auto_mail", "automatic": "auto_mail", "automatisch": "auto_mail",
+	"assignee": "assignee", "responsible": "assignee", "zuständig": "assignee", "zustaendig": "assignee",
 }
 
 // ParseSellerContactsCSV reads a CSV file of seller contacts: a header
 // row naming the columns seller (also name, Verkäufer), email (also
-// e-mail, address, Adresse) and auto_mail (also automatic, automatisch),
-// in any order, others ignored; the separator a comma, semicolon or tab,
+// e-mail, address, Adresse), auto_mail (also automatic, automatisch) and
+// assignee (also responsible, zuständig: the address of the user
+// responsible for the seller, empty nobody; without the column each
+// contact keeps its own), in any order, others ignored; the separator a comma, semicolon or tab,
 // as the header has most; UTF-8, a byte order mark ignored. auto_mail is
 // yes/no, true/false, 1/0, ja/nein, empty yes. Empty rows are skipped.
 // A file with a line that cannot be imported gives its errors (at most
@@ -79,6 +82,7 @@ func ParseSellerContactsCSV(r io.Reader) ([]store.SellerContactRow, []CSVError, 
 	if _, ok := col["seller"]; !ok {
 		return nil, nil, fmt.Errorf("%w: the header row has no column seller", ErrContactsCSV)
 	}
+	_, hasAssignee := col["assignee"]
 	cell := func(rec []string, name string) string {
 		i, ok := col[name]
 		if !ok || i >= len(rec) {
@@ -112,7 +116,8 @@ func ParseSellerContactsCSV(r io.Reader) ([]store.SellerContactRow, []CSVError, 
 			continue
 		}
 		name := strings.Join(strings.Fields(cell(rec, "seller")), " ")
-		row := store.SellerContactRow{Name: name, Email: store.NormalizeEmail(cell(rec, "email"))}
+		row := store.SellerContactRow{Name: name, Email: store.NormalizeEmail(cell(rec, "email")),
+			Assignee: store.NormalizeEmail(cell(rec, "assignee")), KeepAssignee: !hasAssignee}
 		auto, ok := parseYes(cell(rec, "auto_mail"))
 		switch {
 		case store.SellerKey(name) == "" || len(name) > store.MaxSellerName || !store.Storable(name):
@@ -123,6 +128,9 @@ func ParseSellerContactsCSV(r io.Reader) ([]store.SellerContactRow, []CSVError, 
 			continue
 		case !ok:
 			bad(line, "auto_mail: yes or no")
+			continue
+		case row.Assignee != "" && !ValidMailAddress(row.Assignee):
+			bad(line, "assignee: the e-mail address of a user, or empty for nobody")
 			continue
 		}
 		row.NoAutoMail = !auto
@@ -182,16 +190,16 @@ func unCSVSafe(s string) string {
 
 // WriteSellerContactsCSV writes the contacts as a CSV file that
 // ParseSellerContactsCSV reads back: seller, email, auto_mail (yes or
-// no), updated_by, updated_at.
+// no), assignee, updated_by, updated_at.
 func WriteSellerContactsCSV(w io.Writer, cs []*store.SellerContact) error {
 	cw := csv.NewWriter(w)
-	cw.Write([]string{"seller", "email", "auto_mail", "updated_by", "updated_at"})
+	cw.Write([]string{"seller", "email", "auto_mail", "assignee", "updated_by", "updated_at"})
 	for _, c := range cs {
 		auto := "yes"
 		if c.NoAutoMail {
 			auto = "no"
 		}
-		cw.Write([]string{csvSafe(c.Name), csvSafe(c.Email), auto, csvSafe(c.UpdatedBy), c.UpdatedAt.Format(time.RFC3339)})
+		cw.Write([]string{csvSafe(c.Name), csvSafe(c.Email), auto, csvSafe(c.Assignee), csvSafe(c.UpdatedBy), c.UpdatedAt.Format(time.RFC3339)})
 	}
 	cw.Flush()
 	return cw.Error()

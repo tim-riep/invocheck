@@ -70,7 +70,7 @@ func TestTenantIsolation(t *testing.T) {
 		}
 	})
 	// A seller contact of acme, which beta must not see or delete.
-	contact, _, err := f.db.PutSellerContact(ctx, acme.ID, "isolationcontact", "Isolation Seller", "isolation-contact@acme.test", true, "")
+	contact, _, err := f.db.PutSellerContact(ctx, acme.ID, "isolationcontact", store.SellerContactRow{Name: "Isolation Seller", Email: "isolation-contact@acme.test", NoAutoMail: true}, "")
 	if err != nil {
 		t.Fatal(err)
 	}

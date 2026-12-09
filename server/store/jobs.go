@@ -269,7 +269,10 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 		if err := d.tallyJob(ctx, tx, j.TenantID, j.ID, j.Summary, j.State == StateFailed); err != nil {
 			return err
 		}
-		return d.correct(ctx, tx, j.TenantID, j.ID, j.State, j.Summary)
+		if err := d.correct(ctx, tx, j.TenantID, j.ID, j.State, j.Summary); err != nil {
+			return err
+		}
+		return d.assignBySeller(ctx, tx, j.TenantID, j.ID, j.State, j.Summary)
 	})
 	if isUnique(err) {
 		return ErrConflict
@@ -578,6 +581,9 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 			return err
 		}
 		if err := d.correct(ctx, tx, tenantID, id, state, s); err != nil {
+			return err
+		}
+		if err := d.assignBySeller(ctx, tx, tenantID, id, state, s); err != nil {
 			return err
 		}
 		// A callback job gets its delivery in the same transaction, so a

@@ -38,6 +38,12 @@ type SellerContact struct {
 	Email string
 	// NoAutoMail leaves the seller out of the automatic report mails.
 	NoAutoMail bool
+	// AssigneeID is the user of the tenant responsible for the seller (0
+	// nobody): the seller's invalid and rejected checks are assigned to
+	// the user when they end (assignBySeller). Assignee is the user's
+	// address ("" nobody, or the user is gone).
+	AssigneeID int64
+	Assignee   string
 	UpdatedBy  string
 	UpdatedAt  time.Time
 }
@@ -48,12 +54,13 @@ func SellerKey(name string) string {
 	return strings.ToLower(strings.Join(strings.Fields(name), " "))
 }
 
-const sellerContactCols = `id, tenant_id, name, email, no_auto_mail, updated_by, updated_at`
+const sellerContactCols = `id, tenant_id, name, email, no_auto_mail, assignee_id,
+	COALESCE((SELECT u.email FROM users u WHERE u.id = seller_contacts.assignee_id), ''), updated_by, updated_at`
 
 func scanSellerContact(sc interface{ Scan(...any) error }) (*SellerContact, error) {
 	var c SellerContact
 	var noAuto, at int64
-	if err := sc.Scan(&c.ID, &c.TenantID, &c.Name, &c.Email, &noAuto, &c.UpdatedBy, &at); err != nil {
+	if err := sc.Scan(&c.ID, &c.TenantID, &c.Name, &c.Email, &noAuto, &c.AssigneeID, &c.Assignee, &c.UpdatedBy, &at); err != nil {
 		return nil, err
 	}
 	c.NoAutoMail = noAuto != 0
@@ -61,19 +68,21 @@ func scanSellerContact(sc interface{ Scan(...any) error }) (*SellerContact, erro
 	return &c, nil
 }
 
-// PutSellerContact sets the tenant's contact of the seller named name:
-// it replaces the one of the same SellerKey, else adds one with id. It
-// returns the contact and whether it was added. ErrBadSellerContact: an
-// empty name, longer than MaxSellerName or not storable;
-// ErrTooManySellerContacts: the tenant has MaxSellerContacts.
-func (d *DB) PutSellerContact(ctx context.Context, tenantID int64, id, name, email string, noAutoMail bool, by string) (*SellerContact, bool, error) {
-	name = strings.Join(strings.Fields(name), " ")
+// PutSellerContact sets the tenant's contact of the seller named
+// row.Name: it replaces the one of the same SellerKey, else adds one with
+// id. It returns the contact and whether it was added.
+// ErrBadSellerContact: an empty name, longer than MaxSellerName or not
+// storable; ErrTooManySellerContacts: the tenant has MaxSellerContacts;
+// an error wrapping ErrBadAssignee: no enabled user of the tenant has
+// the address row.Assignee.
+func (d *DB) PutSellerContact(ctx context.Context, tenantID int64, id string, row SellerContactRow, by string) (*SellerContact, bool, error) {
+	name := strings.Join(strings.Fields(row.Name), " ")
 	key := SellerKey(name)
-	if key == "" || len(name) > MaxSellerName || !Storable(name) || !Storable(email) || !Storable(by) {
+	if key == "" || len(name) > MaxSellerName || !Storable(name) || !Storable(row.Email) || !Storable(by) {
 		return nil, false, ErrBadSellerContact
 	}
 	now := d.now()
-	c := &SellerContact{ID: id, TenantID: tenantID, Name: name, Email: email, NoAutoMail: noAutoMail,
+	c := &SellerContact{ID: id, TenantID: tenantID, Name: name, Email: row.Email, NoAutoMail: row.NoAutoMail,
 		UpdatedBy: by, UpdatedAt: time.Unix(now, 0).UTC()}
 	added := false
 	err := d.tx(ctx, func(tx *dbTx) error {
@@ -86,15 +95,22 @@ func (d *DB) PutSellerContact(ctx context.Context, tenantID int64, id, name, ema
 				return err
 			}
 		}
-		var old string
-		err := tx.QueryRowContext(ctx, `SELECT id FROM seller_contacts WHERE tenant_id = ? AND name_key = ?`, tenantID, key).Scan(&old)
-		switch {
-		case err == nil:
-			c.ID = old
-			_, err = tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, updated_by = ?, updated_at = ?
-				WHERE id = ?`, name, email, boolInt(noAutoMail), by, now, old)
+		old, err := scanSellerContact(tx.QueryRowContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts
+			WHERE tenant_id = ? AND name_key = ?`, tenantID, key))
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
-		case !errors.Is(err, sql.ErrNoRows):
+		}
+		// The user responsible already stays even if disabled meanwhile, so
+		// an exported file imports again.
+		if old != nil && (row.KeepAssignee || (old.Assignee != "" && old.Assignee == NormalizeEmail(row.Assignee))) {
+			c.AssigneeID, c.Assignee = old.AssigneeID, old.Assignee
+		} else if c.AssigneeID, c.Assignee, err = assigneeOf(ctx, tx, tenantID, row.Assignee); err != nil {
+			return err
+		}
+		if old != nil {
+			c.ID = old.ID
+			_, err = tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, assignee_id = ?,
+				updated_by = ?, updated_at = ? WHERE id = ?`, name, row.Email, boolInt(row.NoAutoMail), c.AssigneeID, by, now, old.ID)
 			return err
 		}
 		var n int
@@ -105,14 +121,45 @@ func (d *DB) PutSellerContact(ctx context.Context, tenantID int64, id, name, ema
 			return ErrTooManySellerContacts
 		}
 		added = true
-		_, err = tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail, updated_by, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, id, tenantID, name, key, email, boolInt(noAutoMail), by, now)
+		_, err = tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail,
+			assignee_id, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, tenantID, name, key, row.Email, boolInt(row.NoAutoMail), c.AssigneeID, by, now)
 		return err
 	})
 	if err != nil {
 		return nil, false, err
 	}
 	return c, added, nil
+}
+
+// AssigneeError names the address of a seller contact's responsible user
+// that no enabled user of the tenant has; it wraps ErrBadAssignee.
+type AssigneeError struct{ Email string }
+
+func (e *AssigneeError) Error() string {
+	return "assignee " + e.Email + ": " + ErrBadAssignee.Error()
+}
+
+func (e *AssigneeError) Unwrap() error { return ErrBadAssignee }
+
+// assigneeOf returns the id and the address of the tenant's enabled user
+// with the address email (0 and "" for an empty one); an *AssigneeError
+// if there is no such user.
+func assigneeOf(ctx context.Context, tx *dbTx, tenantID int64, email string) (int64, string, error) {
+	email = NormalizeEmail(strings.TrimSpace(email))
+	if email == "" {
+		return 0, "", nil
+	}
+	if !Storable(email) {
+		return 0, "", &AssigneeError{email}
+	}
+	var id int64
+	err := tx.QueryRowContext(ctx, `SELECT id FROM users WHERE tenant_id = ? AND email = ? AND enabled = ?`,
+		tenantID, email, true).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, "", &AssigneeError{email}
+	}
+	return id, email, err
 }
 
 func boolInt(b bool) int {
@@ -215,6 +262,9 @@ func SellerContactDetail(c *SellerContact) string {
 	if c.NoAutoMail {
 		d += " auto_mail=off"
 	}
+	if c.Assignee != "" {
+		d += " assignee=" + c.Assignee
+	}
 	return d
 }
 
@@ -223,6 +273,10 @@ type SellerContactRow struct {
 	Name       string
 	Email      string
 	NoAutoMail bool
+	// Assignee is the address of the user responsible for the seller (""
+	// nobody); KeepAssignee keeps that of an existing contact instead.
+	Assignee     string
+	KeepAssignee bool
 }
 
 // SellerContactImport counts what ImportSellerContacts did.
@@ -236,13 +290,16 @@ type SellerContactImport struct {
 // as PutSellerContact each (a later row of the same seller wins), in one
 // transaction: either all of them or none. newID gives the id of each
 // contact added. ErrBadSellerContact: a row as PutSellerContact refuses
-// it; ErrTooManySellerContacts: the tenant would have more than
+// it; an *AssigneeError: no enabled user has a row's assignee;
+// ErrTooManySellerContacts: the tenant would have more than
 // MaxSellerContacts.
 func (d *DB) ImportSellerContacts(ctx context.Context, tenantID int64, rows []SellerContactRow, newID func() string, by string) (SellerContactImport, error) {
 	var res SellerContactImport
 	type want struct {
 		name, email string
 		noAuto      bool
+		assignee    string
+		keep        bool
 	}
 	keys := make([]string, 0, len(rows))
 	byKey := make(map[string]want, len(rows))
@@ -255,7 +312,7 @@ func (d *DB) ImportSellerContacts(ctx context.Context, tenantID int64, rows []Se
 		if _, ok := byKey[key]; !ok {
 			keys = append(keys, key)
 		}
-		byKey[key] = want{name, r.Email, r.NoAutoMail}
+		byKey[key] = want{name, r.Email, r.NoAutoMail, r.Assignee, r.KeepAssignee}
 	}
 	if !Storable(by) {
 		return res, ErrBadSellerContact
@@ -288,16 +345,33 @@ func (d *DB) ImportSellerContacts(ctx context.Context, tenantID int64, rows []Se
 			return err
 		}
 		n := len(have)
+		users := map[string]int64{}
 		for _, key := range keys {
 			w := byKey[key]
 			old, ok := have[key]
+			var assignee int64
 			switch {
-			case ok && old.Name == w.name && old.Email == w.email && old.NoAutoMail == w.noAuto:
+			case ok && (w.keep || (old.Assignee != "" && old.Assignee == NormalizeEmail(w.assignee))):
+				assignee = old.AssigneeID
+			case w.keep:
+			default:
+				id, seen := users[w.assignee]
+				if !seen {
+					var err error
+					if id, _, err = assigneeOf(ctx, tx, tenantID, w.assignee); err != nil {
+						return err
+					}
+					users[w.assignee] = id
+				}
+				assignee = id
+			}
+			switch {
+			case ok && old.Name == w.name && old.Email == w.email && old.NoAutoMail == w.noAuto && old.AssigneeID == assignee:
 				res.Unchanged++
 			case ok:
 				res.Changed++
-				if _, err := tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, updated_by = ?, updated_at = ?
-					WHERE id = ?`, w.name, w.email, boolInt(w.noAuto), by, now, old.ID); err != nil {
+				if _, err := tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, assignee_id = ?,
+					updated_by = ?, updated_at = ? WHERE id = ?`, w.name, w.email, boolInt(w.noAuto), assignee, by, now, old.ID); err != nil {
 					return err
 				}
 			default:
@@ -306,8 +380,9 @@ func (d *DB) ImportSellerContacts(ctx context.Context, tenantID int64, rows []Se
 				}
 				n++
 				res.Added++
-				if _, err := tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail, updated_by, updated_at)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, newID(), tenantID, w.name, key, w.email, boolInt(w.noAuto), by, now); err != nil {
+				if _, err := tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail,
+					assignee_id, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					newID(), tenantID, w.name, key, w.email, boolInt(w.noAuto), assignee, by, now); err != nil {
 					return err
 				}
 			}

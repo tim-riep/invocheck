@@ -892,7 +892,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/SellerContactList"}
             text/csv:
-              schema: {type: string, description: "Columns seller, email, auto_mail (yes or no), updated_by, updated_at."}
+              schema: {type: string, description: "Columns seller, email, auto_mail (yes or no), assignee, updated_by, updated_at."}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
@@ -941,7 +941,10 @@ paths:
         /seller-contacts would: a header row names the columns seller
         (also name, Verkäufer), email (also e-mail, address, Adresse) and
         auto_mail (also automatic, automatisch; yes/no, true/false, 1/0,
-        ja/nein, empty yes), in any order, others ignored; separated by
+        ja/nein, empty yes) and assignee (also responsible, zuständig: the
+        address of an enabled user responsible for the seller, empty
+        nobody; without the column each contact keeps its own; 400
+        no_such_user for an unknown one), in any order, others ignored; separated by
         commas, semicolons or tabs. A later row of the same seller wins.
         All or nothing: a line that cannot be imported (400 bad_csv with
         the lines) or more than 2000 contacts (409 too_many_contacts)
@@ -1953,15 +1956,17 @@ components:
         seller: {type: string, maxLength: 200, description: "The seller's name as in its invoices (BT-27); case and runs of spaces do not matter."}
         email: {type: string, format: email, description: "Where the seller's report mails go; empty: the seller's address in the invoice."}
         auto_mail: {type: boolean, default: true, description: false leaves the seller out of the automatic report mails.}
+        assignee: {type: string, description: "The address of the enabled user of the tenant responsible for the seller: the seller's checks that end invalid or rejected are assigned to the user (by \"seller contact <name>\"); empty: nobody; absent: as it was. 400 no_such_user if no enabled user has it."}
     SellerContact:
       type: object
       description: The tenant's contact of a seller (only where report mails can be sent).
-      required: [id, seller, email, auto_mail, updated_by, updated_at]
+      required: [id, seller, email, auto_mail, assignee, updated_by, updated_at]
       properties:
         id: {type: string}
         seller: {type: string, description: The seller's name as last given.}
         email: {type: string, description: "Where its report mails go; empty: the address in the invoice."}
         auto_mail: {type: boolean, description: false if the seller is left out of the automatic report mails.}
+        assignee: {type: string, description: "The address of the user responsible for the seller, to whom its invalid and rejected checks are assigned when they end; empty: nobody."}
         updated_by: {type: string, description: Who set it (a user's address, or the API key).}
         updated_at: {type: string, format: date-time}
     SellerContactImport:

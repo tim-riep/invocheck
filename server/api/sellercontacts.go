@@ -21,7 +21,7 @@ import (
 
 // SellerContactStore keeps the seller contacts (store.DB).
 type SellerContactStore interface {
-	PutSellerContact(ctx context.Context, tenantID int64, id, name, email string, noAutoMail bool, by string) (*store.SellerContact, bool, error)
+	PutSellerContact(ctx context.Context, tenantID int64, id string, row store.SellerContactRow, by string) (*store.SellerContact, bool, error)
 	SellerContacts(ctx context.Context, tenantID int64) ([]*store.SellerContact, error)
 	SellerContactOf(ctx context.Context, tenantID int64, name string) (*store.SellerContact, error)
 	DeleteSellerContact(ctx context.Context, tenantID int64, id string) (string, error)
@@ -38,6 +38,10 @@ type SellerContactRequest struct {
 	// AutoMail false leaves the seller out of the automatic report mails
 	// (absent: true).
 	AutoMail *bool `json:"auto_mail,omitempty"`
+	// Assignee is the address of the enabled user responsible for the
+	// seller, to whom its invalid and rejected checks are assigned when
+	// they end ("" nobody; absent: as it was).
+	Assignee *string `json:"assignee,omitempty"`
 }
 
 // SellerContactResponse is a seller contact.
@@ -46,6 +50,7 @@ type SellerContactResponse struct {
 	Seller    string    `json:"seller"`
 	Email     string    `json:"email"`
 	AutoMail  bool      `json:"auto_mail"`
+	Assignee  string    `json:"assignee"`
 	UpdatedBy string    `json:"updated_by"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -56,7 +61,7 @@ type SellerContactListResponse struct {
 }
 
 func sellerContactResponse(c *store.SellerContact) SellerContactResponse {
-	return SellerContactResponse{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt}
+	return SellerContactResponse{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, Assignee: c.Assignee, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt}
 }
 
 // listSellerContacts is GET /seller-contacts: JSON, or with format=csv
@@ -91,7 +96,7 @@ func (o Options) putSellerContact(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with seller, and optionally email and auto_mail")
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with seller, and optionally email, auto_mail and assignee")
 		return
 	}
 	name := strings.TrimSpace(req.Seller)
@@ -107,8 +112,15 @@ func (o Options) putSellerContact(w http.ResponseWriter, r *http.Request) {
 	noAuto := req.AutoMail != nil && !*req.AutoMail
 	t := tenancy.FromContext(r.Context())
 	by := shareActor(r)
-	c, added, err := o.SellerContacts.PutSellerContact(r.Context(), t.ID, httpx.NewID(), name, email, noAuto, by)
+	row := store.SellerContactRow{Name: name, Email: email, NoAutoMail: noAuto, KeepAssignee: req.Assignee == nil}
+	if req.Assignee != nil {
+		row.Assignee = *req.Assignee
+	}
+	c, added, err := o.SellerContacts.PutSellerContact(r.Context(), t.ID, httpx.NewID(), row, by)
 	switch {
+	case errors.Is(err, store.ErrBadAssignee):
+		httpx.Error(w, http.StatusBadRequest, "no_such_user", "assignee: no enabled user of the tenant has this address")
+		return
 	case errors.Is(err, store.ErrTooManySellerContacts):
 		httpx.Error(w, http.StatusConflict, "too_many_contacts", "at most "+strconv.Itoa(store.MaxSellerContacts)+" seller contacts a tenant")
 		return
@@ -169,7 +181,11 @@ func (o Options) importSellerContacts(w http.ResponseWriter, r *http.Request) {
 	}
 	by := shareActor(r)
 	res, err := o.SellerContacts.ImportSellerContacts(r.Context(), t.ID, rows, httpx.NewID, by)
+	var bad *store.AssigneeError
 	switch {
+	case errors.As(err, &bad):
+		httpx.Error(w, http.StatusBadRequest, "no_such_user", "assignee "+bad.Email+": no enabled user of the tenant has this address; nothing was imported")
+		return
 	case errors.Is(err, store.ErrTooManySellerContacts):
 		httpx.Error(w, http.StatusConflict, "too_many_contacts", "at most "+strconv.Itoa(store.MaxSellerContacts)+" seller contacts a tenant; nothing was imported")
 		return

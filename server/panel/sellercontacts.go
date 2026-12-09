@@ -68,6 +68,11 @@ func (p *Panel) sellerContactView(w http.ResponseWriter, rq *request, status int
 	if errKey != "" {
 		v.Error = v.T(errKey)
 	}
+	var err error
+	if v.Assignable, err = p.assignable(rq); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	v.Data = map[string]any{"Contact": c, "Max": store.MaxSellerName}
 	p.render(w, status, "sellercontact", v)
 }
@@ -76,7 +81,8 @@ func (p *Panel) sellerContactView(w http.ResponseWriter, rq *request, status int
 func (p *Panel) saveSellerContact(w http.ResponseWriter, r *http.Request, rq *request) {
 	c := &store.SellerContact{Name: strings.TrimSpace(r.PostFormValue("name")),
 		Email:      store.NormalizeEmail(strings.TrimSpace(r.PostFormValue("email"))),
-		NoAutoMail: r.PostFormValue("no_auto_mail") != ""}
+		NoAutoMail: r.PostFormValue("no_auto_mail") != "",
+		Assignee:   store.NormalizeEmail(strings.TrimSpace(r.PostFormValue("assignee")))}
 	if store.SellerKey(c.Name) == "" || len(c.Name) > store.MaxSellerName || !store.Storable(c.Name) {
 		p.sellerContactView(w, rq, http.StatusBadRequest, c, "contact.bad_name")
 		return
@@ -85,8 +91,12 @@ func (p *Panel) saveSellerContact(w http.ResponseWriter, r *http.Request, rq *re
 		p.sellerContactView(w, rq, http.StatusBadRequest, c, "contact.bad_email")
 		return
 	}
-	got, _, err := p.o.DB.PutSellerContact(r.Context(), rq.tenant.ID, httpx.NewID(), c.Name, c.Email, c.NoAutoMail, rq.session.User.Email)
+	got, _, err := p.o.DB.PutSellerContact(r.Context(), rq.tenant.ID, httpx.NewID(),
+		store.SellerContactRow{Name: c.Name, Email: c.Email, NoAutoMail: c.NoAutoMail, Assignee: c.Assignee}, rq.session.User.Email)
 	switch {
+	case errors.Is(err, store.ErrBadAssignee):
+		p.sellerContactView(w, rq, http.StatusBadRequest, c, "contact.bad_assignee")
+		return
 	case errors.Is(err, store.ErrTooManySellerContacts):
 		p.sellerContactView(w, rq, http.StatusConflict, c, "contact.too_many")
 		return
@@ -164,12 +174,16 @@ func (p *Panel) importSellerContacts(w http.ResponseWriter, r *http.Request, rq 
 		return
 	}
 	res, err := p.o.DB.ImportSellerContacts(r.Context(), rq.tenant.ID, rows, httpx.NewID, rq.session.User.Email)
+	var bad *store.AssigneeError
 	switch {
 	case errors.Is(err, store.ErrTooManySellerContacts):
 		p.contactImportView(w, rq, http.StatusConflict, text(rq.lang, "import.too_many"), nil)
 		return
 	case errors.Is(err, store.ErrBadSellerContact):
 		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.not_csv"), nil)
+		return
+	case errors.As(err, &bad):
+		p.contactImportView(w, rq, http.StatusBadRequest, fmt.Sprintf(text(rq.lang, "import.bad_assignee"), bad.Email), nil)
 		return
 	case err != nil:
 		p.actionFailed(w, rq, err)
@@ -195,8 +209,12 @@ var contactTexts = map[string]map[string]string{
 		"contact.bad_name":     "Give the seller's name (at most 200 characters).",
 		"contact.bad_email":    "The address is not a valid e-mail address.",
 		"contact.too_many":     "The tenant has as many seller contacts as it may; delete some first.",
+		"contact.assignee":     "Responsible user: the seller's invalid and rejected checks are assigned to this user when they end",
+		"contact.nobody":       "nobody",
+		"contact.bad_assignee": "No enabled user of the tenant has this address.",
+		"contacts.assignee":    "responsible: %s",
 		"contacts.title":       "Seller contacts",
-		"contacts.intro":       "The tenant's own addresses of sellers for the report mails, and the sellers left out of the automatic report mails.",
+		"contacts.intro":       "The tenant's own addresses of sellers for the report mails, the sellers left out of the automatic report mails, and the users responsible for sellers, to whom their invalid checks are assigned.",
 		"contacts.none":        "No seller contacts yet.",
 		"contacts.add":         "Add a seller contact",
 		"contacts.edit":        "edit",
@@ -208,8 +226,8 @@ var contactTexts = map[string]map[string]string{
 		"contacts.import":      "Import from a CSV file",
 		"contacts.export":      "Contacts as a CSV file",
 		"import.title":         "Import seller contacts",
-		"import.intro":         "Import the addresses of many sellers at once, for example the suppliers from your ERP's vendor master. The file is CSV with a header row naming the columns seller (or name, Verkäufer), email (or e-mail, address, Adresse) and auto_mail (or automatic, automatisch), in any order; other columns are ignored, and the separator may be a comma, semicolon or tab. For example:",
-		"import.rules":         "auto_mail is yes or no (empty: yes); an empty email means the address in the invoice. A seller who already has a contact gets the file's; contacts not in the file stay. If a line cannot be imported, nothing is: the lines are listed. At most 2,000 contacts and 1 MiB. The CSV file of the contacts can be imported again after editing.",
+		"import.intro":         "Import the addresses of many sellers at once, for example the suppliers from your ERP's vendor master. The file is CSV with a header row naming the columns seller (or name, Verkäufer), email (or e-mail, address, Adresse) and auto_mail (or automatic, automatisch) and assignee (or responsible, zuständig), in any order; other columns are ignored, and the separator may be a comma, semicolon or tab. For example:",
+		"import.rules":         "auto_mail is yes or no (empty: yes); an empty email means the address in the invoice; assignee is the address of an enabled user responsible for the seller (empty: nobody; without the column, contacts keep theirs). A seller who already has a contact gets the file's; contacts not in the file stay. If a line cannot be imported, nothing is: the lines are listed. At most 2,000 contacts and 1 MiB. The CSV file of the contacts can be imported again after editing.",
 		"import.file":          "CSV file",
 		"import.submit":        "Import",
 		"import.export":        "Download the contacts as a CSV file",
@@ -220,6 +238,7 @@ var contactTexts = map[string]map[string]string{
 		"import.bad_lines":     "These lines cannot be imported; nothing was imported.",
 		"import.too_many":      "The tenant would have more than 2,000 seller contacts; nothing was imported.",
 		"import.done":          "Imported: %d added, %d changed, %d unchanged.",
+		"import.bad_assignee":  "No enabled user of the tenant has the address %s of the column assignee; nothing was imported.",
 	},
 	"de": {
 		"contact.title":        "Kontakt des Verkäufers",
@@ -232,8 +251,12 @@ var contactTexts = map[string]map[string]string{
 		"contact.bad_name":     "Bitte den Namen des Verkäufers angeben (höchstens 200 Zeichen).",
 		"contact.bad_email":    "Die Adresse ist keine gültige E-Mail-Adresse.",
 		"contact.too_many":     "Der Mandant hat so viele Kontakte wie erlaubt; bitte zuerst welche löschen.",
+		"contact.assignee":     "Zuständig: ungültige und abgewiesene Prüfungen dieses Verkäufers werden bei ihrem Ende diesem Benutzer zugewiesen",
+		"contact.nobody":       "niemand",
+		"contact.bad_assignee": "Kein aktiver Benutzer des Mandanten hat diese Adresse.",
+		"contacts.assignee":    "zuständig: %s",
 		"contacts.title":       "Kontakte der Verkäufer",
-		"contacts.intro":       "Die eigenen Adressen der Verkäufer für die Berichte und die Verkäufer, die von den automatischen Berichten ausgenommen sind.",
+		"contacts.intro":       "Die eigenen Adressen der Verkäufer für die Berichte, die Verkäufer, die von den automatischen Berichten ausgenommen sind, und die für Verkäufer zuständigen Benutzer, denen ihre ungültigen Prüfungen zugewiesen werden.",
 		"contacts.none":        "Noch keine Kontakte.",
 		"contacts.add":         "Kontakt hinzufügen",
 		"contacts.edit":        "bearbeiten",
@@ -245,8 +268,8 @@ var contactTexts = map[string]map[string]string{
 		"contacts.import":      "Aus CSV-Datei importieren",
 		"contacts.export":      "Kontakte als CSV-Datei",
 		"import.title":         "Kontakte importieren",
-		"import.intro":         "Die Adressen vieler Verkäufer auf einmal importieren, etwa die Lieferanten aus den Kreditorenstammdaten des ERP. Die Datei ist CSV mit einer Kopfzeile, die die Spalten seller (oder name, Verkäufer), email (oder e-mail, address, Adresse) und auto_mail (oder automatic, automatisch) in beliebiger Reihenfolge nennt; andere Spalten zählen nicht, getrennt durch Komma, Semikolon oder Tabulator. Zum Beispiel:",
-		"import.rules":         "auto_mail ist ja oder nein (leer: ja); eine leere E-Mail heißt: die Adresse aus der Rechnung. Ein Verkäufer mit Kontakt bekommt den aus der Datei; Kontakte, die nicht in der Datei stehen, bleiben. Lässt sich eine Zeile nicht importieren, wird nichts importiert, und die Zeilen werden genannt. Höchstens 2.000 Kontakte und 1 MiB. Die CSV-Datei der Kontakte lässt sich bearbeitet wieder importieren.",
+		"import.intro":         "Die Adressen vieler Verkäufer auf einmal importieren, etwa die Lieferanten aus den Kreditorenstammdaten des ERP. Die Datei ist CSV mit einer Kopfzeile, die die Spalten seller (oder name, Verkäufer), email (oder e-mail, address, Adresse) und auto_mail (oder automatic, automatisch) und assignee (oder responsible, zuständig) in beliebiger Reihenfolge nennt; andere Spalten zählen nicht, getrennt durch Komma, Semikolon oder Tabulator. Zum Beispiel:",
+		"import.rules":         "auto_mail ist ja oder nein (leer: ja); eine leere E-Mail heißt: die Adresse aus der Rechnung; assignee ist die Adresse eines aktiven Benutzers, der für den Verkäufer zuständig ist (leer: niemand; ohne die Spalte behalten Kontakte ihren). Ein Verkäufer mit Kontakt bekommt den aus der Datei; Kontakte, die nicht in der Datei stehen, bleiben. Lässt sich eine Zeile nicht importieren, wird nichts importiert, und die Zeilen werden genannt. Höchstens 2.000 Kontakte und 1 MiB. Die CSV-Datei der Kontakte lässt sich bearbeitet wieder importieren.",
 		"import.file":          "CSV-Datei",
 		"import.submit":        "Importieren",
 		"import.export":        "Kontakte als CSV-Datei herunterladen",
@@ -257,6 +280,7 @@ var contactTexts = map[string]map[string]string{
 		"import.bad_lines":     "Diese Zeilen lassen sich nicht importieren; es wurde nichts importiert.",
 		"import.too_many":      "Der Mandant hätte mehr als 2.000 Kontakte; es wurde nichts importiert.",
 		"import.done":          "Importiert: %d neu, %d geändert, %d unverändert.",
+		"import.bad_assignee":  "Kein aktiver Benutzer des Mandanten hat die Adresse %s der Spalte assignee; es wurde nichts importiert.",
 	},
 }
 

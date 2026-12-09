@@ -6,6 +6,10 @@
   <label>{{.T "contact.name"}} <input name="name" value="{{$c.Name}}" maxlength="{{.Data.Max}}" required></label>
   <label>{{.T "contact.email"}} <input type="email" name="email" value="{{$c.Email}}" maxlength="254"></label>
   <label><input type="checkbox" name="no_auto_mail" value="1"{{if $c.NoAutoMail}} checked{{end}}> {{.T "contact.no_auto_mail"}}</label>
+  <label>{{.T "contact.assignee"}} <select name="assignee">
+    <option value="">{{.T "contact.nobody"}}</option>
+    {{range .Assignable}}<option value="{{.Email}}"{{if eq .Email $c.Assignee}} selected{{end}}>{{.Email}}</option>{{end}}
+  </select></label>
   <button type="submit">{{.T "contact.save"}}</button>
 </form>
 {{if $c.ID}}

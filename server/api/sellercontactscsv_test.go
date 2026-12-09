@@ -20,7 +20,9 @@ func TestParseSellerContactsCSV(t *testing.T) {
 	if err != nil || lines != nil || len(rows) != 3 {
 		t.Fatalf("%v %v %v", rows, lines, err)
 	}
-	want := []store.SellerContactRow{{Name: "Zeta Supplies", Email: "ar@zeta.test", NoAutoMail: true}, {Name: "Alpha AG"}, {Name: "Beta; Co", Email: "x@b.test"}}
+	// Without the column assignee each contact keeps its own.
+	want := []store.SellerContactRow{{Name: "Zeta Supplies", Email: "ar@zeta.test", NoAutoMail: true, KeepAssignee: true},
+		{Name: "Alpha AG", KeepAssignee: true}, {Name: "Beta; Co", Email: "x@b.test", KeepAssignee: true}}
 	for i := range want {
 		if rows[i] != want[i] {
 			t.Errorf("row %d: %+v, want %+v", i, rows[i], want[i])
@@ -30,11 +32,20 @@ func TestParseSellerContactsCSV(t *testing.T) {
 		t.Fatalf("tabs %v %v", rows, err)
 	}
 
-	rows, lines, err = ParseSellerContactsCSV(strings.NewReader("seller,email,auto_mail\nGood,g@g.test,yes\n,a@b.test,\nBad Mail,nope,\nMaybe,,perhaps\n" + strings.Repeat("x", 201) + ",,\n"))
-	if err != nil || rows != nil || len(lines) != 4 {
+	// With it, an empty one is nobody.
+	if rows, _, err := ParseSellerContactsCSV(strings.NewReader("Verkäufer;Zuständig\nA;Ann@Acme.test\nB;\n")); err != nil || len(rows) != 2 ||
+		rows[0] != (store.SellerContactRow{Name: "A", Assignee: "ann@acme.test"}) || rows[1] != (store.SellerContactRow{Name: "B"}) {
+		t.Fatalf("assignee %+v %v", rows, err)
+	}
+
+	rows, lines, err = ParseSellerContactsCSV(strings.NewReader("seller,email,auto_mail,assignee\nGood,g@g.test,yes,\n,a@b.test,,\nBad Mail,nope,,\nMaybe,,perhaps,\n" + strings.Repeat("x", 201) + ",,,\nWho,,,not-a-user\n"))
+	if err != nil || rows != nil || len(lines) != 5 {
 		t.Fatalf("bad lines %v %v %v", rows, lines, err)
 	}
-	for i, l := range []int{3, 4, 5, 6} {
+	if !strings.HasPrefix(lines[4].Message, "assignee") {
+		t.Errorf("assignee message %v", lines[4])
+	}
+	for i, l := range []int{3, 4, 5, 6, 7} {
 		if lines[i].Line != l {
 			t.Errorf("error %d at line %d, want %d (%s)", i, lines[i].Line, l, lines[i].Message)
 		}
@@ -70,17 +81,17 @@ func TestParseSellerContactsCSV(t *testing.T) {
 
 	// An export reads back, formulas guarded and unguarded.
 	at := time.Date(2026, 12, 9, 5, 0, 0, 0, time.UTC)
-	cs := []*store.SellerContact{{Name: "=Evil Corp", Email: "", NoAutoMail: true, UpdatedBy: "ann@acme.test", UpdatedAt: at},
+	cs := []*store.SellerContact{{Name: "=Evil Corp", Email: "", NoAutoMail: true, Assignee: "bob@acme.test", UpdatedBy: "ann@acme.test", UpdatedAt: at},
 		{Name: "Plain, Inc.", Email: "p@plain.test", UpdatedBy: "api key ab", UpdatedAt: at}}
 	var b bytes.Buffer
 	if err := WriteSellerContactsCSV(&b, cs); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "'=Evil Corp,,no,ann@acme.test,2026-12-09T05:00:00Z") {
+	if !strings.Contains(b.String(), "'=Evil Corp,,no,bob@acme.test,ann@acme.test,2026-12-09T05:00:00Z") {
 		t.Errorf("export %s", b.String())
 	}
 	rows, lines, err = ParseSellerContactsCSV(&b)
-	if err != nil || lines != nil || len(rows) != 2 || rows[0] != (store.SellerContactRow{Name: "=Evil Corp", NoAutoMail: true}) ||
+	if err != nil || lines != nil || len(rows) != 2 || rows[0] != (store.SellerContactRow{Name: "=Evil Corp", NoAutoMail: true, Assignee: "bob@acme.test"}) ||
 		rows[1] != (store.SellerContactRow{Name: "Plain, Inc.", Email: "p@plain.test"}) {
 		t.Fatalf("read back %+v %v %v", rows, lines, err)
 	}

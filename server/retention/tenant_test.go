@@ -74,10 +74,10 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if _, err := e.db.CreateSubmitLink(ctx, beta.ID, "l-other", "Other Ltd", "link-hash-2", "isub_CD", e.now.Add(24*time.Hour), "x@other.test"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := e.db.PutSellerContact(ctx, acme.ID, "c-acme", "Supplier Ltd", "invoices@supplier.test", true, "ann@acme.test"); err != nil {
+	if _, _, err := e.db.PutSellerContact(ctx, acme.ID, "c-acme", store.SellerContactRow{Name: "Supplier Ltd", Email: "invoices@supplier.test", NoAutoMail: true}, "ann@acme.test"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := e.db.PutSellerContact(ctx, beta.ID, "c-other", "Other Ltd", "invoices@other.test", false, "x@other.test"); err != nil {
+	if _, _, err := e.db.PutSellerContact(ctx, beta.ID, "c-other", store.SellerContactRow{Name: "Other Ltd", Email: "invoices@other.test", NoAutoMail: false}, "x@other.test"); err != nil {
 		t.Fatal(err)
 	}
 	acme, _ = e.db.Tenant(ctx, acme.ID)
