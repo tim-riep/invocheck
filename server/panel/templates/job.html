@@ -61,6 +61,20 @@
 {{template "callback" .}}
 {{template "shares" .}}
 {{template "reportmail" .}}
+{{if .History}}<section class="card history">
+<h2>{{.T "hist.title"}}</h2>
+<table>
+<thead><tr><th>{{.T "audit.at"}}</th><th>{{.T "hist.what"}}</th><th>{{.T "hist.who"}}</th><th>{{.T "audit.detail"}}</th></tr></thead>
+<tbody>
+{{range .History}}<tr>
+  <td>{{date .At}}</td>
+  <td>{{$.T (print "hist." .Kind)}}</td>
+  <td>{{if .Admin}}{{$.T "hist.admin"}}{{else if .Actor}}{{.Actor}}{{else}}–{{end}}</td>
+  <td>{{if eq .Kind "corrected"}}<a href="{{$.Base}}/jobs/{{.Detail}}">{{.Detail}}</a>{{else if eq .Kind "received"}}{{$.T (print "mode." .Detail)}}{{else if eq .Kind "finished"}}{{$.T (print "verdict." .Detail)}}{{else}}{{.Detail}}{{end}}</td>
+</tr>
+{{end}}</tbody>
+</table>
+</section>{{end}}
 <form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/delete">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button class="danger" type="submit">{{.T "job.delete"}}</button>

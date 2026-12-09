@@ -420,6 +420,10 @@ func (p *Panel) jobViewAt(w http.ResponseWriter, rq *request, j *store.Job, stat
 		p.internal(w, rq, err)
 		return
 	}
+	if v.History, err = p.o.DB.JobHistory(r.Context(), rq.tenant.ID, j); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	p.render(w, status, "job", v)
 }
 

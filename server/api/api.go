@@ -175,6 +175,7 @@ func (o Options) routes() []route {
 				route{"DELETE /api/v1/jobs/{id}/handled", o.deleteHandled},
 				route{"PUT /api/v1/jobs/{id}/assignee", o.putAssignee},
 				route{"DELETE /api/v1/jobs/{id}/assignee", o.deleteAssignee},
+				route{"GET /api/v1/jobs/{id}/history", o.jobHistory},
 			)
 		}
 		if o.Shares != nil && o.ShareURL != nil {

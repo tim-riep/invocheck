@@ -498,6 +498,8 @@ type view struct {
 	// Assignable are the tenant's enabled users a check can be assigned
 	// to.
 	Assignable []*store.User
+	// History is what happened to a check, for its page.
+	History []store.HistoryEntry
 }
 
 // T returns the text of key in the page's language, formatted with args.

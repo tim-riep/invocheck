@@ -772,6 +772,39 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/history:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: jobHistory
+      tags: [jobs]
+      summary: The history of the job
+      description: >-
+        What happened to the job, oldest first: received (detail: the mode,
+        or the origin mail or link), started (not for a
+        synchronous check), finished (detail: the verdict) or failed (detail:
+        the error), and what users and API keys did to it from the tenant's
+        audit log (job.handled with the note, job.reopen, job.assign and
+        job.unassign with the user, report.mail with the address,
+        share.create, share.revoke, callback.redeliver; the newest 200),
+        and the marks the server set by itself: corrected (handled by a
+        later valid check of the same invoice, detail its id) and
+        seller_assigned (assigned to the user responsible for the seller).
+        A platform administrator's step has admin true and no actor. The
+        same history as on the job's page in the tenant panel; the audit
+        log's retention bounds it.
+      responses:
+        "200":
+          description: The history.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/JobHistory"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/callbacks/test:
     post:
       operationId: testCallback
@@ -1898,6 +1931,23 @@ components:
         email: {type: string, description: "The e-mail address of the user the job is assigned to."}
         at: {type: string, format: date-time}
         by: {type: string, description: "The user's e-mail address or the API key as \"api key <name> (id <id>)\" that assigned it."}
+    JobHistory:
+      type: object
+      required: [events]
+      additionalProperties: false
+      properties:
+        events:
+          type: array
+          items:
+            type: object
+            required: [at, kind]
+            additionalProperties: false
+            properties:
+              at: {type: string, format: date-time}
+              kind: {type: string, description: "received, started, finished, failed, corrected, seller_assigned, or an action of the audit log such as job.handled."}
+              actor: {type: string, description: "The user's e-mail address, the API key as \"api key <name> (id <id>)\" or \"system\"; absent for the job's own steps and an administrator's."}
+              detail: {type: string}
+              admin: {type: boolean, description: "A platform administrator's step."}
     AutoMail:
       type: object
       required: [enabled]
