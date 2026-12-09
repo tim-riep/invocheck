@@ -295,7 +295,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		"Handled": []string{store.HandledNone, store.HandledOnly}, "Users": users,
 		"Assignees": []string{assigneeMe, store.AssigneeNone, store.AssigneeAny},
 		"Filtered":  f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != "" || f.Assignee != "",
-		"Bulk": true, "BulkActions": api.BulkActions, "Selected": q.Get("select") == "all",
+		"Bulk":      true, "BulkActions": api.BulkActions, "Selected": q.Get("select") == "all",
 		"Back": back.Encode(), "BackURL": template.URL(back.Encode()), "SelectAll": template.URL(selectAll.Encode())}
 	bulkMessage(v, q)
 	p.render(w, http.StatusOK, "jobs", v)
