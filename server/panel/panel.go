@@ -271,6 +271,7 @@ func (p *Panel) routes() {
 	handle("POST /panel/logout", member, p.logout)
 	handle("GET /panel/account", member, func(w http.ResponseWriter, r *http.Request, rq *request) { p.accountPage(w, r, rq, p.side(rq)) })
 	handle("POST /panel/account/password", member, func(w http.ResponseWriter, r *http.Request, rq *request) { p.changePassword(w, r, rq, p.side(rq)) })
+	handle("POST /panel/account/reminder", member, func(w http.ResponseWriter, r *http.Request, rq *request) { p.setReminder(w, r, rq, p.side(rq)) })
 	handle("POST /panel/account/totp", member, func(w http.ResponseWriter, r *http.Request, rq *request) { p.twoFactor(w, r, rq, p.side(rq)) })
 	handle("GET /panel/{$}", member, p.dashboard)
 	handle("GET /panel/upload", member, p.uploadPage)

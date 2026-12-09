@@ -6,6 +6,14 @@
   <ul class="codes">{{range .NewCodes}}<li><code>{{.}}</code></li>{{end}}</ul>
 </div>
 {{end}}
+{{if .Reminders}}
+<h2>{{$.T "account.reminder"}}</h2>
+<form class="card" method="post" action="{{$.Base}}/account/reminder">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label class="check"><input type="checkbox" name="reminder" value="on"{{if .Reminder}} checked{{end}}> {{$.T "account.reminder_label"}}</label>
+  <button type="submit">{{$.T "account.reminder_save"}}</button>
+</form>
+{{end}}
 {{if .Password}}
 <h2>{{$.T "account.totp"}}</h2>
 {{if .TwoFactor}}

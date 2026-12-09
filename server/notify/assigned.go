@@ -103,27 +103,7 @@ func AssignedMany(lang, sender, to, by string, js []*store.Job, list, one string
 	b.WriteString(assignedText(lang, "introN", line(by), len(js), line(sender)))
 	b.WriteString("\n\n")
 	for _, j := range js {
-		inv := j.Summary.Invoice
-		var parts []string
-		for _, s := range []string{inv.Number, inv.Seller} {
-			if s != "" {
-				parts = append(parts, line(s))
-			}
-		}
-		if inv.Amount != "" {
-			parts = append(parts, line(strings.TrimSpace(inv.Amount+" "+inv.Currency)))
-		}
-		if v := j.Summary.Verdict; v != "" {
-			if t := assignedText(lang, v); t != "" {
-				v = t
-			}
-			parts = append(parts, line(v))
-		}
-		if len(parts) == 0 && j.InputName != "" {
-			parts = append(parts, line(j.InputName))
-		}
-		parts = append(parts, assignedText(lang, "check")+" "+j.ID)
-		fmt.Fprintf(&b, "- %s\n", strings.Join(parts, ", "))
+		fmt.Fprintf(&b, "- %s\n", jobLine(lang, j))
 	}
 	if list != "" {
 		fmt.Fprintf(&b, "\n%s\n%s\n", assignedText(lang, "openN"), list)
@@ -148,4 +128,30 @@ func (n *Notifier) JobLink(slug, id string) string {
 		return ""
 	}
 	return strings.TrimRight(strings.ReplaceAll(n.o.PanelURL, "{tenant}", slug), "/") + "/jobs/" + id
+}
+
+// jobLine is a check in a line of a mail: the invoice's number, seller,
+// amount and result (or the file's name), then the check's id.
+func jobLine(lang string, j *store.Job) string {
+	inv := j.Summary.Invoice
+	var parts []string
+	for _, s := range []string{inv.Number, inv.Seller} {
+		if s != "" {
+			parts = append(parts, line(s))
+		}
+	}
+	if inv.Amount != "" {
+		parts = append(parts, line(strings.TrimSpace(inv.Amount+" "+inv.Currency)))
+	}
+	if v := j.Summary.Verdict; v != "" {
+		if t := assignedText(lang, v); t != "" {
+			v = t
+		}
+		parts = append(parts, line(v))
+	}
+	if len(parts) == 0 && j.InputName != "" {
+		parts = append(parts, line(j.InputName))
+	}
+	parts = append(parts, assignedText(lang, "check")+" "+j.ID)
+	return strings.Join(parts, ", ")
 }

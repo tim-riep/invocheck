@@ -2,7 +2,8 @@
 // failed for good, an API key about to expire, a mailbox of the e-mail
 // ingestion that fails, the daily quota used up, a submission that could
 // not be forwarded; and, if the owners want it, a summary of the past
-// week's checks each Monday (digest.go). A sweep (one process
+// week's checks each Monday (digest.go), and to each user who wants it a
+// reminder of its open checks each weekday (reminder.go). A sweep (one process
 // under a lease) looks for these events per tenant, mails the new ones in
 // one message to the tenant's owners (or the addresses the owners chose)
 // by the platform's SMTP server and records them, so each is sent once.
@@ -168,6 +169,8 @@ func (n *Notifier) Tenant(ctx context.Context, t *store.Tenant) error {
 	// The weekly summary goes in its own mail; its notice is kept while
 	// it is the current week's.
 	derr := n.digest(ctx, t, sent, current)
+	// Each user who wants it gets its own reminder of its open checks.
+	derr = errors.Join(derr, n.reminders(ctx, t, sent, current))
 	var over []string
 	for k := range sent {
 		if !current[k] {

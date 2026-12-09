@@ -171,9 +171,12 @@ func (p *Panel) loginCode(w http.ResponseWriter, r *http.Request, rq *request, s
 
 // account is what the account page shows.
 type account struct {
-	Password  bool // the user has a password (not single sign-on only)
-	TwoFactor bool
-	Codes     int // recovery codes left
+	Password bool // the user has a password (not single sign-on only)
+	// Reminders: the server mails reminders (a tenant's user, with
+	// notify.*); Reminder: the user wants them.
+	Reminders, Reminder bool
+	TwoFactor           bool
+	Codes               int // recovery codes left
 	// While a second factor is set up: the secret, grouped, and its
 	// otpauth URI.
 	Secret string
@@ -211,6 +214,13 @@ func (p *Panel) accountView(w http.ResponseWriter, rq *request, s side, status i
 		return
 	}
 	a := account{Password: hasPassword(u), TwoFactor: f.Secret != "", Codes: len(f.Codes), NewCodes: codes}
+	if rq.tenant != nil && p.notify != nil {
+		a.Reminders = true
+		if a.Reminder, err = p.o.DB.UserReminder(ctx, s.tenantID, u.ID); err != nil {
+			s.internal(w, rq, err)
+			return
+		}
+	}
 	if f.Secret == "" && f.New != "" {
 		issuer := "invocheck"
 		if rq.tenant != nil {
@@ -241,6 +251,31 @@ func (p *Panel) accountView(w http.ResponseWriter, rq *request, s side, status i
 
 func (p *Panel) accountPage(w http.ResponseWriter, r *http.Request, rq *request, s side) {
 	p.accountView(w, rq, s, http.StatusOK, "", "", nil)
+}
+
+// setReminder turns the user's own reminder of its open checks on or
+// off (a user of a tenant, with notify.*).
+func (p *Panel) setReminder(w http.ResponseWriter, r *http.Request, rq *request, s side) {
+	if p.notify == nil {
+		s.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	on := r.FormValue("reminder") == "on"
+	err := p.o.DB.SetUserReminder(r.Context(), s.tenantID, rq.session.User.ID, on)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			s.fail(w, rq, http.StatusForbidden, "error.logged_out")
+			return
+		}
+		s.internal(w, rq, err)
+		return
+	}
+	detail, flash := "reminder off", "account.reminder_off"
+	if on {
+		detail, flash = "reminder on", "account.reminder_on"
+	}
+	p.record(r, s.tenantID, rq.session.User.Email, store.AuditUserChange, rq.session.User.Email, detail)
+	p.accountView(w, rq, s, http.StatusOK, text(rq.lang, flash), "", nil)
 }
 
 // changePassword sets the user's own password after checking the
