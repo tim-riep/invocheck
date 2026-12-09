@@ -74,7 +74,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if _, err := e.db.CreateSubmitLink(ctx, beta.ID, "l-other", "Other Ltd", "link-hash-2", "isub_CD", e.now.Add(24*time.Hour), "x@other.test"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := e.db.PutSellerContact(ctx, acme.ID, "c-acme", store.SellerContactRow{Name: "Supplier Ltd", Email: "invoices@supplier.test", NoAutoMail: true}, "ann@acme.test"); err != nil {
+	if _, _, err := e.db.PutSellerContact(ctx, acme.ID, "c-acme", store.SellerContactRow{Name: "Supplier Ltd", Email: "invoices@supplier.test", NoAutoMail: true, Assignee: "ann@acme.test"}, "ann@acme.test"); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err := e.db.PutSellerContact(ctx, beta.ID, "c-other", store.SellerContactRow{Name: "Other Ltd", Email: "invoices@other.test", NoAutoMail: false}, "x@other.test"); err != nil {
@@ -116,7 +116,8 @@ func TestExportAndDeleteTenant(t *testing.T) {
 		t.Errorf("rows: %v", files)
 	}
 	if !strings.Contains(files["report_mails.json"], "billing@supplier.test") || !strings.Contains(files["submit_links.json"], "isub_AB") ||
-		!strings.Contains(files["seller_contacts.json"], "invoices@supplier.test") || !strings.Contains(files["seller_contacts.json"], `"auto_mail": false`) {
+		!strings.Contains(files["seller_contacts.json"], "invoices@supplier.test") || !strings.Contains(files["seller_contacts.json"], `"auto_mail": false`) ||
+		!strings.Contains(files["seller_contacts.json"], `"assignee": "ann@acme.test"`) {
 		t.Errorf("report mails, links or contacts: %v", files)
 	}
 	all := strings.Join(slices.Collect(func(yield func(string) bool) {

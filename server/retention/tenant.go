@@ -169,10 +169,12 @@ type exportSubmitLink struct {
 }
 
 type exportSellerContact struct {
-	ID        string    `json:"id"`
-	Seller    string    `json:"seller"`
-	Email     string    `json:"email,omitempty"`
-	AutoMail  bool      `json:"auto_mail"`
+	ID       string `json:"id"`
+	Seller   string `json:"seller"`
+	Email    string `json:"email,omitempty"`
+	AutoMail bool   `json:"auto_mail"`
+	// Assignee is the address of the user responsible for the seller.
+	Assignee  string    `json:"assignee,omitempty"`
 	UpdatedBy string    `json:"updated_by,omitempty"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -561,7 +563,7 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 	}
 	ec := []exportSellerContact{}
 	for _, c := range cs {
-		ec = append(ec, exportSellerContact{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt})
+		ec = append(ec, exportSellerContact{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, Assignee: c.Assignee, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt})
 	}
 	if err := writeJSON("seller_contacts.json", ec); err != nil {
 		return err
