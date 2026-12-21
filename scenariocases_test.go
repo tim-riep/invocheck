@@ -2979,7 +2979,7 @@ func TestScenarios(t *testing.T) {
 			if err := os.WriteFile(file, doc, 0o644); err != nil {
 				t.Fatal(err)
 			}
-		} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, doc) {
+		} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, doc) && !(strings.HasSuffix(file, ".pdf") && samePDF(got, doc)) {
 			t.Errorf("%s is not what TestScenarios writes, rewrite it with -update-scenarios", file)
 		}
 	}
